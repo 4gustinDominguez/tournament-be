@@ -1,5 +1,6 @@
 import { v4 as uuid } from "uuid";
 
+import { UserRepository } from "../../auth/domain/user.repository";
 import { TournamentUseCases } from "../../tournaments/application/tournament.use-cases";
 import { Referee } from "../domain/referee";
 import { RefereeRepository } from "../domain/referee.repository";
@@ -8,6 +9,7 @@ export class RefereeUseCases {
 	constructor(
 		private readonly refereeRepository: RefereeRepository,
 		private readonly tournamentUseCases?: TournamentUseCases,
+		private readonly userRepository?: UserRepository,
 	) {}
 
 	async createReferee(
@@ -44,8 +46,23 @@ export class RefereeUseCases {
 		return this.refereeRepository.findByTournamentId(tournamentId);
 	}
 
-	async getAllReferees(): Promise<Referee[]> {
-		return this.refereeRepository.findAll();
+	async getAllReferees(): Promise<(Referee & { email?: string })[]> {
+		const referees = await this.refereeRepository.findAll();
+		if (!this.userRepository) {
+			return referees;
+		}
+
+		return Promise.all(
+			referees.map(async (referee) => {
+				if (!referee.userId) {
+					return referee;
+				}
+
+				const user = await this.userRepository?.findById(referee.userId);
+
+				return { ...referee, email: user?.email };
+			}),
+		);
 	}
 
 	async getRefereeByUserId(userId: string): Promise<Referee | null> {

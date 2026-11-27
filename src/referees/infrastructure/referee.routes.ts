@@ -8,7 +8,11 @@ import { RefereeUseCases } from "../application/referee.use-cases";
 import { RefereeController } from "./referee.controller";
 
 const refereeRepository = repositories.referee;
-const refereeUseCases = new RefereeUseCases(refereeRepository, tournamentUseCases);
+const refereeUseCases = new RefereeUseCases(
+	refereeRepository,
+	tournamentUseCases,
+	repositories.user,
+);
 const refereeController = new RefereeController(refereeUseCases);
 
 const router = Router();
