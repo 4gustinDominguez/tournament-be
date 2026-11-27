@@ -141,6 +141,10 @@ export class MatchUseCases {
 
 		await this.verifyMatchAccess(match, requesterId, requesterRole);
 
+		if (match.status === "completed" && status !== undefined && status !== "completed") {
+			throw new Error("Cannot reopen a completed match");
+		}
+
 		if (requesterRole === "REFEREE") {
 			const isChangingRestrictedFields =
 				(teamAId !== undefined && teamAId !== match.teamAId) ||
@@ -157,6 +161,7 @@ export class MatchUseCases {
 		}
 
 		const isCompletingMatch = status === "completed" && match.status !== "completed";
+		const previousIncidents = [...match.incidents];
 
 		if (teamAId) {
 			match.teamAId = teamAId;
@@ -206,6 +211,8 @@ export class MatchUseCases {
 			} catch (error) {
 				console.error("Failed to calculate player statistics:", error);
 			}
+		} else if (match.status === "completed" && incidents !== undefined) {
+			await this.syncIncidentStatistics(previousIncidents, match.incidents);
 		}
 
 		return match;
@@ -226,41 +233,68 @@ export class MatchUseCases {
 			await this.playerUseCases.updateStatistics(playerId, { matchesPlayed: 1 });
 		}
 
-		// 2. Process incidents
-		const playerStatsMap = new Map<
-			string,
-			Partial<Match["incidents"][0] & { goals: number; yellowCards: number; redCards: number }>
-		>();
+		await this.syncIncidentStatistics([], match.incidents);
+	}
 
-		for (const incident of match.incidents) {
-			if (!playerStatsMap.has(incident.playerId)) {
-				playerStatsMap.set(incident.playerId, { goals: 0, yellowCards: 0, redCards: 0 });
-			}
-
-			const stats = playerStatsMap.get(incident.playerId) ?? {
-				goals: 0,
-				yellowCards: 0,
-				redCards: 0,
-			};
-			if (incident.type === "GOAL") {
-				stats.goals = (stats.goals ?? 0) + 1;
-			}
-			if (incident.type === "YELLOW_CARD") {
-				stats.yellowCards = (stats.yellowCards ?? 0) + 1;
-			}
-			if (incident.type === "RED_CARD") {
-				stats.redCards = (stats.redCards ?? 0) + 1;
-			}
-			playerStatsMap.set(incident.playerId, stats);
+	private async syncIncidentStatistics(
+		previousIncidents: Match["incidents"],
+		nextIncidents: Match["incidents"],
+	): Promise<void> {
+		if (!this.playerUseCases) {
+			return;
 		}
 
-		// Apply incident statistics
-		for (const [playerId, stats] of playerStatsMap.entries()) {
-			await this.playerUseCases.updateStatistics(playerId, {
-				goals: stats.goals,
-				yellowCards: stats.yellowCards,
-				redCards: stats.redCards,
-			});
+		const countIncidents = (incidents: Match["incidents"]) => {
+			const counts = new Map<string, { goals: number; yellowCards: number; redCards: number }>();
+			for (const incident of incidents) {
+				const playerStats = counts.get(incident.playerId) ?? {
+					goals: 0,
+					yellowCards: 0,
+					redCards: 0,
+				};
+				if (incident.type === "GOAL") {
+					playerStats.goals += 1;
+				}
+				if (incident.type === "YELLOW_CARD") {
+					playerStats.yellowCards += 1;
+				}
+				if (incident.type === "RED_CARD") {
+					playerStats.redCards += 1;
+				}
+				counts.set(incident.playerId, playerStats);
+			}
+
+			return counts;
+		};
+
+		const previousCounts = countIncidents(previousIncidents);
+		const nextCounts = countIncidents(nextIncidents);
+		const playerIds = new Set([...previousCounts.keys(), ...nextCounts.keys()]);
+
+		try {
+			for (const playerId of playerIds) {
+				const previous = previousCounts.get(playerId) ?? {
+					goals: 0,
+					yellowCards: 0,
+					redCards: 0,
+				};
+				const next = nextCounts.get(playerId) ?? {
+					goals: 0,
+					yellowCards: 0,
+					redCards: 0,
+				};
+				const delta = {
+					goals: next.goals - previous.goals,
+					yellowCards: next.yellowCards - previous.yellowCards,
+					redCards: next.redCards - previous.redCards,
+				};
+
+				if (delta.goals || delta.yellowCards || delta.redCards) {
+					await this.playerUseCases.updateStatistics(playerId, delta);
+				}
+			}
+		} catch (error) {
+			console.error("Failed to sync player incident statistics:", error);
 		}
 	}
 
@@ -278,9 +312,13 @@ export class MatchUseCases {
 		await this.verifyMatchAccess(match, requesterId, requesterRole);
 
 		const newIncident = { ...incident, id: uuid() };
+		const previousIncidents = [...match.incidents];
 		match.incidents.push(newIncident);
 
 		await this.matchRepository.updateMatch(match);
+		if (match.status === "completed") {
+			await this.syncIncidentStatistics(previousIncidents, match.incidents);
+		}
 
 		return match;
 	}
@@ -298,9 +336,13 @@ export class MatchUseCases {
 
 		await this.verifyMatchAccess(match, requesterId, requesterRole);
 
+		const previousIncidents = match.incidents;
 		match.incidents = match.incidents.filter((i) => i.id !== incidentId);
 
 		await this.matchRepository.updateMatch(match);
+		if (match.status === "completed") {
+			await this.syncIncidentStatistics(previousIncidents, match.incidents);
+		}
 
 		return match;
 	}

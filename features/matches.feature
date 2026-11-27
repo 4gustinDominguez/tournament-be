@@ -45,3 +45,30 @@ Feature: Matches
     When the match is completed
     And I try to delete the match between "team-a" and "team-b"
     Then I should receive a match error saying "Cannot delete a match that is live or has already been played"
+
+  Scenario: Prevent reopening a completed match
+    Given a tournament "cup" exists
+    And a team "team-a" exists
+    And a team "team-b" exists
+    And a match exists between "team-a" and "team-b" in tournament "cup"
+    When the match is completed
+    And I try to reopen the completed match
+    Then I should receive a match error saying "Cannot reopen a completed match"
+
+  Scenario: Keep player statistics in sync when correcting incidents on a completed match
+    Given a tournament "stats-cup" exists
+    And a team "stats-team-a" exists
+    And a team "stats-team-b" exists
+    And a player "Stats Player A" belongs to team "stats-team-a"
+    And a player "Stats Player B" belongs to team "stats-team-b"
+    And a match exists between "stats-team-a" and "stats-team-b" in tournament "stats-cup"
+    When the match is completed
+    Then player "Stats Player A" statistics should be 1 matches, 0 goals, 0 yellow cards, and 0 red cards
+    When I add a "GOAL" incident for "Stats Player A" in team "stats-team-a" at minute 10
+    Then player "Stats Player A" statistics should be 1 matches, 1 goals, 0 yellow cards, and 0 red cards
+    When I delete the last added incident
+    Then player "Stats Player A" statistics should be 1 matches, 0 goals, 0 yellow cards, and 0 red cards
+    When I add a "YELLOW_CARD" incident for "Stats Player B" in team "stats-team-b" at minute 20
+    Then player "Stats Player B" statistics should be 1 matches, 0 goals, 1 yellow cards, and 0 red cards
+    When I delete the last added incident
+    Then player "Stats Player B" statistics should be 1 matches, 0 goals, 0 yellow cards, and 0 red cards

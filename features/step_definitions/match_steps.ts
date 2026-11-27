@@ -4,6 +4,8 @@ import { v4 as uuid } from "uuid";
 
 import { MatchUseCases } from "../../src/matches/application/match.use-cases";
 import { Match, MatchResult } from "../../src/matches/domain/match";
+import { PlayerUseCases } from "../../src/players/application/player.use-cases";
+import { Player } from "../../src/players/domain/player";
 import { InMemoryRoundRepository } from "../../src/rounds/infrastructure/in-memory-round.repository";
 import { TeamUseCases } from "../../src/teams/application/team.use-cases";
 import { Team } from "../../src/teams/domain/team";
@@ -17,8 +19,10 @@ let tournamentUseCases: TournamentUseCases;
 let roundRepository: InMemoryRoundRepository;
 let createdMatch: Match | null = null;
 let updatedMatch: Match | null = null;
+let playerUseCases: PlayerUseCases;
 let tournaments: Tournament[] = [];
 let teams: Team[] = [];
+let players: Player[] = [];
 let lastError: Error | null = null;
 
 Before(async function () {
@@ -26,6 +30,7 @@ Before(async function () {
 	updatedMatch = null;
 	tournaments = [];
 	teams = [];
+	players = [];
 	lastError = null;
 
 	tournamentUseCases = new TournamentUseCases(repositories.tournament);
@@ -35,8 +40,21 @@ Before(async function () {
 	teamUseCases = new TeamUseCases(teamRepository, playerRepository);
 
 	const matchRepository = repositories.match;
+	playerUseCases = new PlayerUseCases(
+		playerRepository,
+		teamUseCases,
+		tournamentUseCases,
+		matchRepository,
+	);
 	roundRepository = repositories.round;
-	matchUseCases = new MatchUseCases(matchRepository, roundRepository);
+	matchUseCases = new MatchUseCases(
+		matchRepository,
+		roundRepository,
+		undefined,
+		undefined,
+		playerUseCases,
+		teamUseCases,
+	);
 });
 
 Given("a tournament {string} exists", async function (name: string) {
@@ -56,6 +74,18 @@ Given("a team {string} exists", async function (name: string) {
 		teams.push(team);
 	}
 });
+
+Given(
+	"a player {string} belongs to team {string}",
+	async function (playerName: string, teamName: string) {
+		const team = teams.find((item) => item.name === teamName);
+		if (!team) {
+			throw new Error(`Team ${teamName} not found`);
+		}
+		const player = await playerUseCases.createPlayer(playerName, playerName, team.id);
+		players.push(player);
+	},
+);
 
 Given(
 	"a match exists between {string} and {string} in tournament {string}",
@@ -220,6 +250,89 @@ When("the match is completed", async function () {
 		"completed",
 	);
 });
+
+When("I try to reopen the completed match", async function () {
+	if (!createdMatch) {
+		throw new Error("No match created");
+	}
+
+	try {
+		await matchUseCases.updateMatch(
+			createdMatch.id,
+			"requester",
+			"SUPER_ADMIN",
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			"scheduled",
+		);
+	} catch (error: unknown) {
+		lastError = error instanceof Error ? error : new Error(String(error));
+	}
+});
+
+When(
+	"I add a {string} incident for {string} in team {string} at minute {int}",
+	async function (
+		type: Match["incidents"][number]["type"],
+		playerName: string,
+		teamName: string,
+		minute: number,
+	) {
+		if (!createdMatch) {
+			throw new Error("No match created");
+		}
+		const player = players.find((item) => item.name === playerName);
+		const team = teams.find((item) => item.name === teamName);
+		if (!player || !team) {
+			throw new Error("Player or team not found");
+		}
+
+		await matchUseCases.addIncident(
+			createdMatch.id,
+			{ type, playerId: player.id, teamId: team.id, minute },
+			"requester",
+			"SUPER_ADMIN",
+		);
+	},
+);
+
+When("I delete the last added incident", async function () {
+	if (!createdMatch) {
+		throw new Error("No incident has been added");
+	}
+	const match = await matchUseCases.getMatchById(createdMatch.id);
+	const incidentId = match?.incidents.at(-1)?.id;
+	if (!incidentId) {
+		throw new Error("No incident has been added");
+	}
+	await matchUseCases.deleteIncident(createdMatch.id, incidentId, "requester", "SUPER_ADMIN");
+});
+
+Then(
+	"player {string} statistics should be {int} matches, {int} goals, {int} yellow cards, and {int} red cards",
+	async function (
+		playerName: string,
+		matchesPlayed: number,
+		goals: number,
+		yellowCards: number,
+		redCards: number,
+	) {
+		const player = players.find((item) => item.name === playerName);
+		if (!player) {
+			throw new Error(`Player ${playerName} not found`);
+		}
+		const updatedPlayer = await repositories.player.findById(player.id);
+		expect(updatedPlayer?.statistics).to.include({
+			matchesPlayed,
+			goals,
+			yellowCards,
+			redCards,
+		});
+	},
+);
 
 When(
 	"I try to delete the match between {string} and {string}",
