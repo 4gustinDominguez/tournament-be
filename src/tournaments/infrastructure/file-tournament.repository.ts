@@ -1,10 +1,11 @@
 import fs from "fs/promises";
 import path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Tournament } from "../domain/tournament";
 import { TournamentRepository } from "../domain/tournament.repository";
 
-const TOURNAMENTS_FILE_PATH = "./data/tournaments.json";
+const TOURNAMENTS_FILE_PATH = getDataFilePath("tournaments.json");
 
 export class FileTournamentRepository implements TournamentRepository {
 	private async ensureDataDir(): Promise<void> {

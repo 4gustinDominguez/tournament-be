@@ -1,10 +1,11 @@
 import fs from "fs/promises";
 import path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Team } from "../domain/team";
 import { TeamRepository } from "../domain/team.repository";
 
-const TEAMS_FILE_PATH = "./data/teams.json";
+const TEAMS_FILE_PATH = getDataFilePath("teams.json");
 
 export class FileTeamRepository implements TeamRepository {
 	private async ensureDataDir(): Promise<void> {

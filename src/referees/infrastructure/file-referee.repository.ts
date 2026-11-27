@@ -1,11 +1,12 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Referee } from "../domain/referee";
 import { RefereeRepository } from "../domain/referee.repository";
 
 export class FileRefereeRepository implements RefereeRepository {
-	private readonly dbPath = path.join(__dirname, "../../../data/referees.json");
+	private readonly dbPath = getDataFilePath("referees.json");
 
 	private async readDb(): Promise<Referee[]> {
 		try {

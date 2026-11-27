@@ -1,11 +1,12 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Round } from "../domain/round";
 import { RoundRepository } from "../domain/round.repository";
 
 export class FileRoundRepository implements RoundRepository {
-	private readonly dbPath = path.join(__dirname, "../../../data/rounds.json");
+	private readonly dbPath = getDataFilePath("rounds.json");
 
 	private async readDb(): Promise<Round[]> {
 		try {

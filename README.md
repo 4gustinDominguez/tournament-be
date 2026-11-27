@@ -124,7 +124,7 @@ pnpm seed
 | `FRONTEND_URL` | No | Base URL for generated links (defaults to `http://localhost:3001`) |
 | `CLOUDINARY_*` | No | Cloudinary credentials for image storage |
 | `MJ_APIKEY_*`, `EMAIL_FROM*` | No | Transactional email provider. If missing, sending is skipped without breaking startup |
-| `DATA_DIR` | No | Data directory for the seed (defaults to `./data`) |
+| `DATA_DIR` | No | Data directory for JSON storage and seed (defaults to `./data`) |
 
 ## Scripts
 
@@ -157,4 +157,3 @@ The step definitions call the use cases directly with in-memory repositories (`f
 | [docs/roles.md](docs/roles.md) | RBAC roles and capabilities matrix |
 | [docs/image-storage.md](docs/image-storage.md) | Decision log: Cloudinary vs alternatives |
 | [docs/api/](docs/api/) | Endpoint reference with `curl` examples |
-

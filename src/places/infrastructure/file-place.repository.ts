@@ -1,10 +1,11 @@
 import fs from "fs/promises";
 import path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Place } from "../domain/place.entity";
 import { PlaceRepository } from "../domain/place.repository";
 
-const PLACES_FILE_PATH = "./data/places.json";
+const PLACES_FILE_PATH = getDataFilePath("places.json");
 
 export class FilePlaceRepository implements PlaceRepository {
 	private async ensureDataFile() {

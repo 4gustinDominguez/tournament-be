@@ -1,11 +1,12 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { Match, MatchResult } from "../domain/match";
 import { MatchRepository } from "../domain/match.repository";
 
 export class FileMatchRepository implements MatchRepository {
-	private readonly dbPath = path.join(__dirname, "../../../data/matches.json");
+	private readonly dbPath = getDataFilePath("matches.json");
 
 	private async readDb(): Promise<Match[]> {
 		try {

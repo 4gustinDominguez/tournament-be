@@ -1,11 +1,12 @@
 import fs from "fs/promises";
 import path from "path";
 
+import { getDataFilePath } from "../../shared/infrastructure/data-file-path";
 import { User } from "../domain/user";
 import { UserRepository } from "../domain/user.repository";
 
 export class FileUserRepository implements UserRepository {
-	private readonly filePath = path.join(process.cwd(), "data", "users.json");
+	private readonly filePath = getDataFilePath("users.json");
 
 	private async ensureFile(): Promise<void> {
 		try {
