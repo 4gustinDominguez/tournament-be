@@ -6,6 +6,13 @@ Feature: Teams
     When I create a team named "The A-Team" with player "John Doe"
     Then I should see a team named "The A-Team"
 
+  Scenario: Public team profile only exposes roster details
+    Given there are no teams
+    And there is a player named "Jordan Example" with nickname "Jordy"
+    When I create a team named "Public Team" with player "Jordan Example"
+    And I request the public profile of the created team
+    Then the public roster should include "Jordy" but omit account and statistics data
+
   Scenario: Update a team's name
     Given there are no teams
     And there is a player named "John Doe" with nickname "Johnny"

@@ -1,7 +1,11 @@
 import { Router } from "express";
 
 import { UserRole } from "../../auth/domain/user";
-import { hasRole, isAuthenticated } from "../../auth/infrastructure/auth.middleware";
+import {
+	hasRole,
+	isAuthenticated,
+	optionalAuthentication,
+} from "../../auth/infrastructure/auth.middleware";
 import { repositories } from "../../shared/infrastructure/repository.factory";
 import { tournamentUseCases } from "../../tournaments/infrastructure/tournament.routes";
 import { TeamUseCases } from "../application/team.use-cases";
@@ -20,8 +24,12 @@ export const teamUseCases = new TeamUseCases(
 const teamController = new TeamController(teamUseCases);
 
 // Public Routes
-router.get("/teams", teamController.getAllTeams.bind(teamController));
-router.get("/teams/:id", teamController.getTeamById.bind(teamController));
+router.get("/teams", optionalAuthentication, teamController.getAllTeams.bind(teamController));
+router.get(
+	"/tournaments/:tournamentId/teams/:teamId/public-profile",
+	teamController.getPublicTeamProfile.bind(teamController),
+);
+router.get("/teams/:id", optionalAuthentication, teamController.getTeamById.bind(teamController));
 router.get("/teams/:id/public", teamController.getTeamPublicInfo.bind(teamController));
 
 // Protected Routes

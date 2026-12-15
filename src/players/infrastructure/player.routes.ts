@@ -1,7 +1,11 @@
 import { Router } from "express";
 
 import { UserRole } from "../../auth/domain/user";
-import { hasRole, isAuthenticated } from "../../auth/infrastructure/auth.middleware";
+import {
+	hasRole,
+	isAuthenticated,
+	optionalAuthentication,
+} from "../../auth/infrastructure/auth.middleware";
 import { repositories } from "../../shared/infrastructure/repository.factory";
 import { teamUseCases } from "../../teams/infrastructure/team.routes";
 import { tournamentUseCases } from "../../tournaments/infrastructure/tournament.routes";
@@ -33,8 +37,16 @@ router.get("/players/me/stats", isAuthenticated, (req, res) =>
 );
 
 // Public Routes
-router.get("/players", playerController.getAllPlayers.bind(playerController));
-router.get("/players/:id", playerController.getPlayerById.bind(playerController));
+router.get(
+	"/players",
+	optionalAuthentication,
+	playerController.getAllPlayers.bind(playerController),
+);
+router.get(
+	"/players/:id",
+	optionalAuthentication,
+	playerController.getPlayerById.bind(playerController),
+);
 
 // Protected Routes
 router.post(

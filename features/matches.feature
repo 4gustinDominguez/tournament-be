@@ -55,6 +55,19 @@ Feature: Matches
     And I try to reopen the completed match
     Then I should receive a match error saying "Cannot reopen a completed match"
 
+  Scenario: Public match details show registered events without acta or player account data
+    Given a tournament "public-cup" exists
+    And a team "public-team-a" exists
+    And a team "public-team-b" exists
+    And a player "Public Striker" belongs to team "public-team-a"
+    And a player "Public Keeper" belongs to team "public-team-b"
+    And a match exists between "public-team-a" and "public-team-b" in tournament "public-cup"
+    When I add the result 1-0 to the match
+    And the match is completed
+    And I add a "GOAL" incident for "Public Striker" in team "public-team-a" at minute 12
+    And I request public details of the match
+    Then public match details should show the goal by "Public Striker" and hide private fields
+
   Scenario: Keep player statistics in sync when correcting incidents on a completed match
     Given a tournament "stats-cup" exists
     And a team "stats-team-a" exists

@@ -7,6 +7,7 @@ import { TeamUseCases } from "../../teams/application/team.use-cases";
 import { TournamentUseCases } from "../../tournaments/application/tournament.use-cases";
 import { Match, MatchResult } from "../domain/match";
 import { MatchRepository } from "../domain/match.repository";
+import { PublicMatchDetails } from "../domain/public-match-details";
 
 export class MatchUseCases {
 	constructor(
@@ -94,6 +95,63 @@ export class MatchUseCases {
 
 	async getMatchById(id: string): Promise<Match | null> {
 		return this.matchRepository.getMatchById(id);
+	}
+
+	async getPublicMatchDetails(id: string): Promise<PublicMatchDetails | null> {
+		const match = await this.matchRepository.getMatchById(id);
+		if (!match) {
+			return null;
+		}
+
+		const [teamA, teamB, round] = await Promise.all([
+			this.teamUseCases?.getTeamById(match.teamAId),
+			this.teamUseCases?.getTeamById(match.teamBId),
+			this.roundRepository.getRoundById(match.roundId),
+		]);
+
+		const incidents = await Promise.all(
+			match.incidents.map(async (incident) => {
+				const player = await this.playerUseCases?.getPlayerById(incident.playerId);
+				const nickname = player?.nickname.trim();
+
+				return {
+					type: incident.type,
+					minute: incident.minute,
+					team: incident.teamId === match.teamAId ? ("home" as const) : ("away" as const),
+					playerName: nickname ? player?.nickname : player?.name,
+				};
+			}),
+		);
+		const timerStartedAt = match.timerStartedAt ? Date.parse(match.timerStartedAt) : NaN;
+		const timerElapsedSeconds =
+			(match.timerElapsedSeconds ?? 0) +
+			(match.timerRunning && Number.isFinite(timerStartedAt)
+				? Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000))
+				: 0);
+
+		return {
+			id: match.id,
+			tournamentId: match.tournamentId,
+			roundName: round?.name,
+			date: match.date,
+			status: match.status,
+			result: match.result,
+			homeTeam: {
+				id: match.teamAId,
+				name: teamA?.name ?? "Home team",
+				crestUrl: teamA?.crestUrl,
+				kitColor: teamA?.kitColor,
+			},
+			awayTeam: {
+				id: match.teamBId,
+				name: teamB?.name ?? "Away team",
+				crestUrl: teamB?.crestUrl,
+				kitColor: teamB?.kitColor,
+			},
+			timerElapsedSeconds,
+			timerRunning: match.status === "live" && match.timerRunning === true,
+			incidents,
+		};
 	}
 
 	async addResultToMatch(

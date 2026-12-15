@@ -4,6 +4,7 @@ import { v4 as uuid } from "uuid";
 
 import { MatchUseCases } from "../../src/matches/application/match.use-cases";
 import { Match, MatchResult } from "../../src/matches/domain/match";
+import { PublicMatchDetails } from "../../src/matches/domain/public-match-details";
 import { PlayerUseCases } from "../../src/players/application/player.use-cases";
 import { Player } from "../../src/players/domain/player";
 import { InMemoryRoundRepository } from "../../src/rounds/infrastructure/in-memory-round.repository";
@@ -24,6 +25,7 @@ let tournaments: Tournament[] = [];
 let teams: Team[] = [];
 let players: Player[] = [];
 let lastError: Error | null = null;
+let publicMatchDetails: PublicMatchDetails | null = null;
 
 Before(async function () {
 	createdMatch = null;
@@ -32,6 +34,7 @@ Before(async function () {
 	teams = [];
 	players = [];
 	lastError = null;
+	publicMatchDetails = null;
 
 	tournamentUseCases = new TournamentUseCases(repositories.tournament);
 
@@ -310,6 +313,38 @@ When("I delete the last added incident", async function () {
 	}
 	await matchUseCases.deleteIncident(createdMatch.id, incidentId, "requester", "SUPER_ADMIN");
 });
+
+When("I request public details of the match", async function () {
+	if (!createdMatch) {
+		throw new Error("No match created");
+	}
+
+	const match = await matchUseCases.getMatchById(createdMatch.id);
+	if (!match) {
+		throw new Error("Match not found");
+	}
+	match.notes = "Private acta text must not be public";
+	await repositories.match.updateMatch(match);
+
+	publicMatchDetails = await matchUseCases.getPublicMatchDetails(createdMatch.id);
+});
+
+Then(
+	"public match details should show the goal by {string} and hide private fields",
+	function (playerName: string) {
+		expect(publicMatchDetails?.incidents).to.deep.include({
+			type: "GOAL",
+			minute: 12,
+			team: "home",
+			playerName,
+		});
+		const publicMatchJson = JSON.stringify(publicMatchDetails);
+		expect(publicMatchJson).not.to.include("Private acta text");
+		expect(publicMatchJson).not.to.include("playerId");
+		expect(publicMatchJson).not.to.include("userId");
+		expect(publicMatchJson).not.to.include("statistics");
+	},
+);
 
 Then(
 	"player {string} statistics should be {int} matches, {int} goals, {int} yellow cards, and {int} red cards",

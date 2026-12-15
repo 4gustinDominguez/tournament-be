@@ -1,7 +1,11 @@
 import { Router } from "express";
 
 import { UserRole } from "../../auth/domain/user";
-import { hasRole, isAuthenticated } from "../../auth/infrastructure/auth.middleware";
+import {
+	hasRole,
+	isAuthenticated,
+	optionalAuthentication,
+} from "../../auth/infrastructure/auth.middleware";
 import { playerUseCases } from "../../players/infrastructure/player.routes";
 import { repositories } from "../../shared/infrastructure/repository.factory";
 import { teamUseCases } from "../../teams/infrastructure/team.routes";
@@ -38,13 +42,23 @@ router.post(
 );
 router.get(
 	"/tournaments/:tournamentId/matches",
+	optionalAuthentication,
 	matchController.getMatchesByTournament.bind(matchController),
 );
 router.get(
+	"/tournaments/:tournamentId/matches/:matchId/public-details",
+	matchController.getPublicMatchDetails.bind(matchController),
+);
+router.get(
 	"/referees/:refereeId/matches",
+	optionalAuthentication,
 	matchController.getMatchesByReferee.bind(matchController),
 );
-router.get("/matches/:id", matchController.getMatchById.bind(matchController));
+router.get(
+	"/matches/:id",
+	optionalAuthentication,
+	matchController.getMatchById.bind(matchController),
+);
 router.put(
 	"/matches/:id/result",
 	isAuthenticated,

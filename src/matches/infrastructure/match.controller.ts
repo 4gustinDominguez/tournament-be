@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 
 import { UserRole } from "../../auth/domain/user";
 import { MatchUseCases } from "../application/match.use-cases";
+import { Match } from "../domain/match";
 import {
 	addMatchIncidentSchema,
 	addResultSchema,
@@ -22,6 +23,40 @@ interface AuthRequest extends Request {
 
 export class MatchController {
 	constructor(private readonly matchUseCases: MatchUseCases) {}
+
+	private canViewPrivateMatchData(req: Request): boolean {
+		const user = (req as AuthRequest).user;
+
+		return (
+			user?.role === UserRole.SUPER_ADMIN ||
+			user?.role === UserRole.TOURNAMENT_ADMIN ||
+			user?.role === UserRole.REFEREE
+		);
+	}
+
+	private toPublicMatch(match: Match) {
+		return {
+			id: match.id,
+			tournamentId: match.tournamentId,
+			roundId: match.roundId,
+			teamAId: match.teamAId,
+			teamBId: match.teamBId,
+			refereeId: match.refereeId,
+			result: match.result,
+			status: match.status,
+			date: match.date,
+			placeId: match.placeId,
+			incidents: match.incidents.map(({ id, type, playerId, minute, teamId }) => ({
+				id,
+				type,
+				playerId,
+				minute,
+				teamId,
+			})),
+			timerElapsedSeconds: match.timerElapsedSeconds,
+			timerRunning: match.timerRunning,
+		};
+	}
 
 	async createMatch(req: Request, res: Response): Promise<void> {
 		try {
@@ -62,7 +97,11 @@ export class MatchController {
 		try {
 			const { tournamentId } = req.params;
 			const matches = await this.matchUseCases.getMatchesByTournament(tournamentId);
-			res.json(matches);
+			res.json(
+				this.canViewPrivateMatchData(req)
+					? matches
+					: matches.map((match) => this.toPublicMatch(match)),
+			);
 		} catch (error: unknown) {
 			res.status(400).json({ message: error instanceof Error ? error.message : String(error) });
 		}
@@ -72,7 +111,11 @@ export class MatchController {
 		try {
 			const { refereeId } = req.params;
 			const matches = await this.matchUseCases.getMatchesByReferee(refereeId);
-			res.json(matches);
+			res.json(
+				this.canViewPrivateMatchData(req)
+					? matches
+					: matches.map((match) => this.toPublicMatch(match)),
+			);
 		} catch (error: unknown) {
 			res.status(400).json({ message: error instanceof Error ? error.message : String(error) });
 		}
@@ -84,12 +127,32 @@ export class MatchController {
 			const match = await this.matchUseCases.getMatchById(id);
 
 			if (match) {
-				res.json(match);
+				res.json(this.canViewPrivateMatchData(req) ? match : this.toPublicMatch(match));
 			} else {
 				res.status(404).json({ message: "Match not found" });
 			}
 		} catch (error: unknown) {
 			res.status(400).json({ message: error instanceof Error ? error.message : String(error) });
+		}
+	}
+
+	async getPublicMatchDetails(req: Request, res: Response): Promise<void> {
+		try {
+			const { tournamentId, matchId } = req.params;
+			const match = await this.matchUseCases.getPublicMatchDetails(matchId);
+
+			if (!match || match.tournamentId !== tournamentId) {
+				res.status(404).json({ message: "Match not found in this tournament" });
+
+				return;
+			}
+
+			res.json(match);
+		} catch (error: unknown) {
+			res.status(500).json({
+				message: "Error fetching public match details",
+				error: error instanceof Error ? error.message : String(error),
+			});
 		}
 	}
 

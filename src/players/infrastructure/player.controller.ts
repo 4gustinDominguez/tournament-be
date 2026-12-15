@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 
 import { UserRole } from "../../auth/domain/user";
 import { PlayerUseCases } from "../application/player.use-cases";
+import { Player } from "../domain/player";
 import { createPlayerSchema, updatePlayerSchema } from "../domain/player.validator";
 
 interface AuthUser {
@@ -18,10 +19,30 @@ interface AuthRequest extends Request {
 export class PlayerController {
 	constructor(private readonly playerUseCases: PlayerUseCases) {}
 
-	async getAllPlayers(_req: Request, res: Response): Promise<void> {
+	private canViewPrivatePlayerData(req: Request): boolean {
+		const user = (req as AuthRequest).user;
+
+		return user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.TOURNAMENT_ADMIN;
+	}
+
+	private toPublicPlayer(player: Player) {
+		return {
+			id: player.id,
+			name: player.nickname || player.name,
+			nickname: player.nickname,
+			dorsal: player.dorsal,
+			position: player.position,
+		};
+	}
+
+	async getAllPlayers(req: Request, res: Response): Promise<void> {
 		try {
 			const players = await this.playerUseCases.getAllPlayers();
-			res.json(players);
+			res.json(
+				this.canViewPrivatePlayerData(req)
+					? players
+					: players.map((player) => this.toPublicPlayer(player)),
+			);
 		} catch (_error) {
 			res.status(500).json({ message: "Error fetching players" });
 		}
@@ -72,7 +93,7 @@ export class PlayerController {
 			const { id } = req.params;
 			const player = await this.playerUseCases.getPlayerById(id);
 			if (player) {
-				res.json(player);
+				res.json(this.canViewPrivatePlayerData(req) ? player : this.toPublicPlayer(player));
 			} else {
 				res.status(404).json({ message: "Player not found" });
 			}

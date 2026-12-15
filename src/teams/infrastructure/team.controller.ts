@@ -21,7 +21,12 @@ export class TeamController {
 	async getAllTeams(req: Request, res: Response): Promise<void> {
 		try {
 			const { tournamentId } = req.query;
-			const teams = await this.teamUseCases.getAllTeams(tournamentId as string);
+			const user = (req as AuthRequest).user;
+			const teams = await this.teamUseCases.getTeamsForUser(
+				tournamentId as string | undefined,
+				user?.id,
+				user?.role,
+			);
 			res.json(teams);
 		} catch (_error) {
 			res.status(500).json({ message: "Error fetching teams" });
@@ -89,7 +94,8 @@ export class TeamController {
 	async getTeamById(req: Request, res: Response): Promise<void> {
 		try {
 			const { id } = req.params;
-			const team = await this.teamUseCases.getTeamById(id);
+			const user = (req as AuthRequest).user;
+			const team = await this.teamUseCases.getTeamByIdForUser(id, user?.id, user?.role);
 			if (team) {
 				res.json(team);
 			} else {
@@ -97,6 +103,22 @@ export class TeamController {
 			}
 		} catch (_error) {
 			res.status(500).json({ message: "Error fetching team" });
+		}
+	}
+
+	async getPublicTeamProfile(req: Request, res: Response): Promise<void> {
+		try {
+			const { tournamentId, teamId } = req.params;
+			const profile = await this.teamUseCases.getPublicTeamProfile(tournamentId, teamId);
+			if (!profile) {
+				res.status(404).json({ message: "Team not found in this tournament" });
+
+				return;
+			}
+
+			res.json(profile);
+		} catch (_error) {
+			res.status(500).json({ message: "Error fetching public team profile" });
 		}
 	}
 

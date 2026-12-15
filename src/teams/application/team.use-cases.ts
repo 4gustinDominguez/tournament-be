@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import { MatchRepository } from "../../matches/domain/match.repository";
 import { PlayerRepository } from "../../players/domain/player.repository";
 import { TournamentUseCases } from "../../tournaments/application/tournament.use-cases";
+import { PublicTeam } from "../domain/public-team";
 import { Team } from "../domain/team";
 import { TeamRepository } from "../domain/team.repository";
 
@@ -36,6 +37,46 @@ export class TeamUseCases {
 		);
 
 		return populatedTeams;
+	}
+
+	async getAllPublicTeams(tournamentId?: string): Promise<PublicTeam[]> {
+		const teams = await this.teamRepository.getAll();
+		const filteredTeams = tournamentId
+			? teams.filter((team) => team.tournaments.includes(tournamentId))
+			: teams;
+
+		return Promise.all(filteredTeams.map((team) => this.toPublicTeam(team)));
+	}
+
+	async getTeamsForUser(
+		tournamentId: string | undefined,
+		requesterId?: string,
+		requesterRole?: string,
+	): Promise<Team[] | PublicTeam[]> {
+		if (requesterRole === "SUPER_ADMIN") {
+			return this.getAllTeams(tournamentId);
+		}
+
+		if (
+			requesterRole === "TOURNAMENT_ADMIN" &&
+			requesterId &&
+			tournamentId &&
+			this.tournamentUseCases
+		) {
+			try {
+				await this.tournamentUseCases.verifyTournamentOwnership(
+					tournamentId,
+					requesterId,
+					requesterRole,
+				);
+
+				return this.getAllTeams(tournamentId);
+			} catch {
+				return this.getAllPublicTeams(tournamentId);
+			}
+		}
+
+		return this.getAllPublicTeams(tournamentId);
 	}
 
 	async createTeam(
@@ -101,13 +142,123 @@ export class TeamUseCases {
 			return null;
 		}
 
+		return this.populateTeam(team);
+	}
+
+	async getPublicTeamById(id: string): Promise<PublicTeam | null> {
+		const team = await this.teamRepository.findById(id);
+
+		return team ? this.toPublicTeam(team) : null;
+	}
+
+	async getTeamByIdForUser(
+		id: string,
+		requesterId?: string,
+		requesterRole?: string,
+	): Promise<Team | PublicTeam | null> {
+		const team = await this.teamRepository.findById(id);
+		if (!team) {
+			return null;
+		}
+
+		if (requesterRole === "SUPER_ADMIN") {
+			return this.populateTeam(team);
+		}
+
+		if (
+			requesterRole === "TOURNAMENT_ADMIN" &&
+			requesterId &&
+			this.tournamentUseCases &&
+			team.tournaments.length > 0
+		) {
+			try {
+				await this.tournamentUseCases.verifyTournamentOwnership(
+					team.tournaments[0],
+					requesterId,
+					requesterRole,
+				);
+
+				return this.populateTeam(team);
+			} catch {
+				return this.toPublicTeam(team);
+			}
+		}
+
+		return this.toPublicTeam(team);
+	}
+
+	private async populateTeam(team: Team): Promise<Team> {
+		const players = await Promise.all(
+			team.playerIds.map((playerId) => this.playerRepository.findById(playerId)),
+		);
+
+		return {
+			...team,
+			player: players.filter((player): player is NonNullable<typeof player> => player !== null),
+		};
+	}
+
+	private async toPublicTeam(team: Team): Promise<PublicTeam> {
 		const players = await Promise.all(
 			team.playerIds.map((id) => this.playerRepository.findById(id)),
 		);
 
 		return {
-			...team,
-			player: players.filter((p): p is any => p !== null),
+			id: team.id,
+			name: team.name,
+			tournaments: team.tournaments,
+			playerCount: team.playerIds.length,
+			player: players
+				.filter((player): player is NonNullable<typeof player> => player !== null)
+				.map(({ id, name, nickname, dorsal, position }) => ({
+					id,
+					name: nickname || name,
+					nickname,
+					dorsal,
+					position,
+				})),
+			logo: team.logo,
+			placeId: team.placeId,
+			crestUrl: team.crestUrl,
+			kitColor: team.kitColor,
+			kitPattern: team.kitPattern,
+			kitColors: team.kitColors,
+			publicRegistration: team.publicRegistration,
+		};
+	}
+
+	async getPublicTeamProfile(
+		tournamentId: string,
+		teamId: string,
+	): Promise<{
+		team: Pick<Team, "id" | "name" | "crestUrl" | "kitColor" | "kitPattern" | "kitColors">;
+		players: Array<{ displayName: string; dorsal?: number; position?: string }>;
+	} | null> {
+		const team = await this.teamRepository.findById(teamId);
+		if (!team || !team.tournaments.includes(tournamentId)) {
+			return null;
+		}
+
+		const players = await Promise.all(
+			team.playerIds.map((id) => this.playerRepository.findById(id)),
+		);
+
+		return {
+			team: {
+				id: team.id,
+				name: team.name,
+				crestUrl: team.crestUrl,
+				kitColor: team.kitColor,
+				kitPattern: team.kitPattern,
+				kitColors: team.kitColors,
+			},
+			players: players
+				.filter((player): player is NonNullable<typeof player> => player !== null)
+				.map((player) => ({
+					displayName: player.nickname || player.name,
+					dorsal: player.dorsal,
+					position: player.position,
+				})),
 		};
 	}
 

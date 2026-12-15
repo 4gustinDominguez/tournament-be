@@ -17,6 +17,7 @@ let teamsList: Team[] = [];
 let players: Player[] = [];
 let updatedTeam: Team | null = null;
 let lastError: Error | null = null;
+let publicTeamProfile: Awaited<ReturnType<TeamUseCases["getPublicTeamProfile"]>> = null;
 
 Before(async function () {
 	const teamRepository = repositories.team;
@@ -30,6 +31,7 @@ Before(async function () {
 	players = [];
 	updatedTeam = null;
 	lastError = null;
+	publicTeamProfile = null;
 });
 
 Given("there are no teams", async function () {
@@ -58,6 +60,37 @@ When(
 			"requester",
 			"SUPER_ADMIN",
 		);
+	},
+);
+
+When("I request the public profile of the created team", async function () {
+	if (!createdTeam) {
+		throw new Error("No team created");
+	}
+	const player = players[0];
+	await playerUseCases.updatePlayer(player.id, {
+		userId: uuid(),
+		statistics: {
+			matchesPlayed: 4,
+			goals: 3,
+			assists: 2,
+			yellowCards: 1,
+			redCards: 0,
+			minutesPlayed: 300,
+		},
+	});
+
+	publicTeamProfile = await teamUseCases.getPublicTeamProfile("tournament-id", createdTeam.id);
+});
+
+Then(
+	"the public roster should include {string} but omit account and statistics data",
+	function (displayName: string) {
+		expect(publicTeamProfile?.players.map((player) => player.displayName)).to.include(displayName);
+		const publicProfileJson = JSON.stringify(publicTeamProfile);
+		expect(publicProfileJson).not.to.include("userId");
+		expect(publicProfileJson).not.to.include("statistics");
+		expect(publicProfileJson).not.to.include("email");
 	},
 );
 

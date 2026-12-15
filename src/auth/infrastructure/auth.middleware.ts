@@ -37,6 +37,31 @@ export const isAuthenticated = (
 	}
 };
 
+export const optionalAuthentication = (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+): void | Response => {
+	const authHeader = req.headers.authorization;
+	if (!authHeader) {
+		next();
+
+		return;
+	}
+
+	if (!authHeader.startsWith("Bearer ")) {
+		return res.status(401).json({ message: "Invalid authorization header" });
+	}
+
+	try {
+		const decoded = jwt.verify(authHeader.split(" ")[1], jwtSecret) as JwtPayload;
+		(req as AuthRequest).user = decoded;
+		next();
+	} catch (_error) {
+		return res.status(401).json({ message: "Invalid or expired token" });
+	}
+};
+
 export const hasRole = (
 	roles: UserRole[],
 ): ((req: Request, res: Response, next: NextFunction) => void | Response) => {
