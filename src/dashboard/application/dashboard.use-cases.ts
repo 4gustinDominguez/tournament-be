@@ -1,3 +1,4 @@
+import { UserRole } from "../../auth/domain/user";
 import { MatchRepository } from "../../matches/domain/match.repository";
 import { TeamRepository } from "../../teams/domain/team.repository";
 import { TournamentUseCases } from "../../tournaments/application/tournament.use-cases";
@@ -16,8 +17,8 @@ export class DashboardUseCases {
 		private readonly matchRepository: MatchRepository,
 	) {}
 
-	async getStats(userId: string): Promise<DashboardStats> {
-		const tournaments = await this.tournamentUseCases.getTournamentsByOwner(userId);
+	async getStats(userId: string, role: UserRole): Promise<DashboardStats> {
+		const tournaments = await this.tournamentUseCases.getTournamentsForUser(userId, role);
 		const tournamentIds = tournaments.map((t) => t.id);
 
 		const allTeams = await this.teamRepository.getAll();

@@ -35,7 +35,7 @@ export class TournamentController {
 
 				return;
 			}
-			const tournaments = await this.tournamentUseCases.getTournamentsByOwner(user.id);
+			const tournaments = await this.tournamentUseCases.getTournamentsForUser(user.id, user.role);
 			res.json(tournaments);
 		} catch (_error) {
 			res.status(500).json({ message: "Error fetching my tournaments" });

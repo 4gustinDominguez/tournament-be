@@ -2,6 +2,11 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import { expect } from "chai";
 import { v4 as uuidv4 } from "uuid";
 
+import { UserRole } from "../../src/auth/domain/user";
+import {
+	DashboardStats,
+	DashboardUseCases,
+} from "../../src/dashboard/application/dashboard.use-cases";
 import { Place } from "../../src/places/domain/place.entity";
 import { TournamentUseCases } from "../../src/tournaments/application/tournament.use-cases";
 import { Tournament } from "../../src/tournaments/domain/tournament";
@@ -13,6 +18,7 @@ let tournamentsList: Tournament[] = [];
 let fetchedTournament: Tournament | null = null;
 let lastError: Error | null = null;
 let lastDeletedTournamentId: string | null = null;
+let dashboardStats: DashboardStats | null = null;
 
 async function findTournamentByName(name: string): Promise<Tournament> {
 	const tournament = (await repositories.tournament.getAll()).find((t) => t.name === name);
@@ -48,6 +54,42 @@ When("I create a tournament named {string}", async function (name: string) {
 		"owner-id",
 	);
 });
+
+When(
+	"I create a tournament named {string} owned by {string}",
+	async function (name: string, ownerId: string) {
+		const startDate = new Date();
+		const endDate = new Date();
+		endDate.setDate(startDate.getDate() + 7);
+		await tournamentUseCases.createTournament(name, startDate, endDate, ownerId);
+	},
+);
+
+Then(
+	"a super admin should see {int} tournaments in their dashboard",
+	async function (count: number) {
+		const statsUseCases = new DashboardUseCases(
+			tournamentUseCases,
+			repositories.team,
+			repositories.match,
+		);
+		dashboardStats = await statsUseCases.getStats("super-admin-id", UserRole.SUPER_ADMIN);
+		expect(dashboardStats.tournaments).to.equal(count);
+	},
+);
+
+Then(
+	"owner {string} should see {int} tournament in their dashboard",
+	async function (ownerId: string, count: number) {
+		const statsUseCases = new DashboardUseCases(
+			tournamentUseCases,
+			repositories.team,
+			repositories.match,
+		);
+		dashboardStats = await statsUseCases.getStats(ownerId, UserRole.TOURNAMENT_ADMIN);
+		expect(dashboardStats.tournaments).to.equal(count);
+	},
+);
 
 When("I get the tournament by its ID", async function () {
 	if (createdTournament) {

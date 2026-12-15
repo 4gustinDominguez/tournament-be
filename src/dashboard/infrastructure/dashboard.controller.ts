@@ -24,7 +24,7 @@ export class DashboardController {
 
 				return;
 			}
-			const stats = await this.dashboardUseCases.getStats(user.id);
+			const stats = await this.dashboardUseCases.getStats(user.id, user.role);
 			res.json(stats);
 		} catch (error: unknown) {
 			res.status(500).json({

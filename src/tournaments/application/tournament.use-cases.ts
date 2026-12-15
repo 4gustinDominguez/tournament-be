@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 
+import { UserRole } from "../../auth/domain/user";
 import { MatchRepository } from "../../matches/domain/match.repository";
 import { PlaceRepository } from "../../places/domain/place.repository";
 import { PlayerRepository } from "../../players/domain/player.repository";
@@ -37,6 +38,14 @@ export class TournamentUseCases {
 
 	async getTournamentsByOwner(ownerId: string): Promise<Tournament[]> {
 		return this.tournamentRepository.getTournamentsByOwner(ownerId);
+	}
+
+	async getTournamentsForUser(userId: string, role: UserRole): Promise<Tournament[]> {
+		if (role === UserRole.SUPER_ADMIN) {
+			return this.getAllTournaments();
+		}
+
+		return this.getTournamentsByOwner(userId);
 	}
 
 	async verifyTournamentOwnership(

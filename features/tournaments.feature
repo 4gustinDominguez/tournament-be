@@ -5,6 +5,13 @@ Feature: Tournaments
     When I create a tournament named "My First Tournament"
     Then I should see a tournament named "My First Tournament"
 
+  Scenario: Super admin dashboard includes all tournaments while admins stay scoped
+    Given there are no tournaments
+    When I create a tournament named "Owned Tournament"
+    And I create a tournament named "Other Tournament" owned by "another-owner"
+    Then a super admin should see 2 tournaments in their dashboard
+    And owner "owner-id" should see 1 tournament in their dashboard
+
   Scenario: Get a tournament by ID
     Given there are no tournaments
     When I create a tournament named "My Awesome Tournament"
