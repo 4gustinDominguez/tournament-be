@@ -1,0 +1,162 @@
+[
+  {
+    "id": "20000000-0000-4000-8000-000000000005",
+    "name": "Harbor FC",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000009",
+      "30000000-0000-4000-8000-000000000010"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000002",
+    "coach": "Coach Harbor FC",
+    "kitColor": "#0f766e",
+    "kitPattern": "solid",
+    "kitColors": [
+      "#0f766e",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000006",
+    "name": "Lake United",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000011",
+      "30000000-0000-4000-8000-000000000012"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000002",
+    "coach": "Coach Lake United",
+    "kitColor": "#ea580c",
+    "kitPattern": "horizontal-stripes",
+    "kitColors": [
+      "#ea580c",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000007",
+    "name": "Red Hill",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000013",
+      "30000000-0000-4000-8000-000000000014"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000002",
+    "coach": "Coach Red Hill",
+    "kitColor": "#4338ca",
+    "kitPattern": "vertical-stripes",
+    "kitColors": [
+      "#4338ca",
+      "#facc15"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000008",
+    "name": "Metro Athletic",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000015",
+      "30000000-0000-4000-8000-000000000016"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000002",
+    "coach": "Coach Metro Athletic",
+    "kitColor": "#be123c",
+    "kitPattern": "sash",
+    "kitColors": [
+      "#be123c",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000009",
+    "name": "Cedar FC",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000017",
+      "30000000-0000-4000-8000-000000000018"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000003",
+    "coach": "Coach Cedar FC",
+    "kitColor": "#0f766e",
+    "kitPattern": "solid",
+    "kitColors": [
+      "#0f766e",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000010",
+    "name": "Summit Town",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000019",
+      "30000000-0000-4000-8000-000000000020"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000003",
+    "coach": "Coach Summit Town",
+    "kitColor": "#ea580c",
+    "kitPattern": "horizontal-stripes",
+    "kitColors": [
+      "#ea580c",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000011",
+    "name": "Bay Athletic",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000021",
+      "30000000-0000-4000-8000-000000000022"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000003",
+    "coach": "Coach Bay Athletic",
+    "kitColor": "#4338ca",
+    "kitPattern": "vertical-stripes",
+    "kitColors": [
+      "#4338ca",
+      "#facc15"
+    ],
+    "publicRegistration": false
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000012",
+    "name": "Valley United",
+    "playerIds": [
+      "30000000-0000-4000-8000-000000000023",
+      "30000000-0000-4000-8000-000000000024"
+    ],
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "placeId": "50000000-0000-4000-8000-000000000003",
+    "coach": "Coach Valley United",
+    "kitColor": "#be123c",
+    "kitPattern": "sash",
+    "kitColors": [
+      "#be123c",
+      "#ffffff"
+    ],
+    "publicRegistration": false
+  }
+]

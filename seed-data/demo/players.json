@@ -1,0 +1,139 @@
+[
+  {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "name": "Alex Striker",
+    "nickname": "Alex",
+    "dorsal": 9,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 2,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 60
+    },
+    "userId": "00000000-0000-4000-8000-000000000004",
+    "fullRegistered": true
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000002",
+    "name": "Jamie Keeper",
+    "nickname": "Jamie",
+    "dorsal": 1,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 60
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000003",
+    "name": "Sam Forward",
+    "nickname": "Sam",
+    "dorsal": 10,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 1,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 60
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000004",
+    "name": "Robin Defender",
+    "nickname": "Robin",
+    "dorsal": 4,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Defender",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 1,
+      "redCards": 0,
+      "minutesPlayed": 60
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000005",
+    "name": "Drew Midfielder",
+    "nickname": "Drew",
+    "dorsal": 8,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Midfielder",
+    "statistics": {
+      "matchesPlayed": 0,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 0
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000006",
+    "name": "Lee Keeper",
+    "nickname": "Lee",
+    "dorsal": 1,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 0,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 0
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000007",
+    "name": "Ari Winger",
+    "nickname": "Ari",
+    "dorsal": 7,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 0,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 0
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000008",
+    "name": "Kai Defender",
+    "nickname": "Kai",
+    "dorsal": 5,
+    "tournaments": ["10000000-0000-4000-8000-000000000001"],
+    "position": "Defender",
+    "statistics": {
+      "matchesPlayed": 0,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 0
+    },
+    "fullRegistered": false
+  }
+]

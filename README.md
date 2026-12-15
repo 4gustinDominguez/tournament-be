@@ -110,6 +110,16 @@ pnpm build
 pnpm seed
 ```
 
+For the committed local demo fixture, set `DATA_DIR=./seed-data/demo`. Set
+`SEED_REQUIRE_EMPTY=true` to abort before importing if any application table already contains
+rows, and `SEED_SHIFT_DEMO_DATES=true` to keep its completed and upcoming matches relative to
+the current date. The fixture accounts all use `DemoLocal2026!`; these credentials are only for
+local development.
+
+An additional fixture in `seed-data/demo-expansion/` can be loaded into a populated local demo
+database with `SEED_APPEND_ONLY=true`. It preflights IDs and unique user emails/tournament slugs
+before adding anything, and refuses to overwrite an existing record.
+
 ### Environment variables
 
 | Variable | Required | Description |

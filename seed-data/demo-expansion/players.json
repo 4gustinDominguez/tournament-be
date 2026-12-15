@@ -1,0 +1,306 @@
+[
+  {
+    "id": "30000000-0000-4000-8000-000000000009",
+    "name": "Avery Forward Harbor FC",
+    "nickname": "Avery 1",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 2,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000010",
+    "name": "Blake Keeper Harbor FC",
+    "nickname": "Blake 1",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000011",
+    "name": "Avery Forward Lake United",
+    "nickname": "Avery 2",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 1,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000012",
+    "name": "Blake Keeper Lake United",
+    "nickname": "Blake 2",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 1,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000013",
+    "name": "Avery Forward Red Hill",
+    "nickname": "Avery 3",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 1,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000014",
+    "name": "Blake Keeper Red Hill",
+    "nickname": "Blake 3",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000015",
+    "name": "Avery Forward Metro Athletic",
+    "nickname": "Avery 4",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000016",
+    "name": "Blake Keeper Metro Athletic",
+    "nickname": "Blake 4",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000002"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000017",
+    "name": "Avery Forward Cedar FC",
+    "nickname": "Avery 1",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000018",
+    "name": "Blake Keeper Cedar FC",
+    "nickname": "Blake 1",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000019",
+    "name": "Avery Forward Summit Town",
+    "nickname": "Avery 2",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000020",
+    "name": "Blake Keeper Summit Town",
+    "nickname": "Blake 2",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000021",
+    "name": "Avery Forward Bay Athletic",
+    "nickname": "Avery 3",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 2,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000022",
+    "name": "Blake Keeper Bay Athletic",
+    "nickname": "Blake 3",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 1,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000023",
+    "name": "Avery Forward Valley United",
+    "nickname": "Avery 4",
+    "dorsal": 9,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Forward",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 1,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000024",
+    "name": "Blake Keeper Valley United",
+    "nickname": "Blake 4",
+    "dorsal": 1,
+    "tournaments": [
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "position": "Goalkeeper",
+    "statistics": {
+      "matchesPlayed": 1,
+      "goals": 0,
+      "assists": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "minutesPlayed": 30
+    },
+    "fullRegistered": false
+  }
+]

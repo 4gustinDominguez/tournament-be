@@ -1,0 +1,20 @@
+[
+  {
+    "id": "50000000-0000-4000-8000-000000000002",
+    "name": "Northside Winter Series Main Field",
+    "tournamentId": "10000000-0000-4000-8000-000000000002",
+    "location": "Local Demo Sports Park",
+    "capacity": 500,
+    "latitude": -34.6037,
+    "longitude": -58.3816
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000003",
+    "name": "Community Cup Main Field",
+    "tournamentId": "10000000-0000-4000-8000-000000000003",
+    "location": "Local Demo Sports Park",
+    "capacity": 500,
+    "latitude": -34.5837,
+    "longitude": -58.361599999999996
+  }
+]

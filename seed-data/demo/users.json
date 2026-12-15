@@ -1,0 +1,46 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "email": "superadmin@local.test",
+    "passwordHash": "$2a$10$XMuqrU7yfLCWhEQz5Z.a2uxw9FDnXKfPZnsuQhU0/griBd7sl/Vda",
+    "role": "SUPER_ADMIN",
+    "firstName": "Demo",
+    "lastName": "Super Admin",
+    "plan": "premium",
+    "ownedTournaments": [],
+    "emailVerified": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "email": "admin@local.test",
+    "passwordHash": "$2a$10$XMuqrU7yfLCWhEQz5Z.a2uxw9FDnXKfPZnsuQhU0/griBd7sl/Vda",
+    "role": "TOURNAMENT_ADMIN",
+    "firstName": "Demo",
+    "lastName": "Organizer",
+    "plan": "premium",
+    "ownedTournaments": ["10000000-0000-4000-8000-000000000001"],
+    "emailVerified": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "email": "referee@local.test",
+    "passwordHash": "$2a$10$XMuqrU7yfLCWhEQz5Z.a2uxw9FDnXKfPZnsuQhU0/griBd7sl/Vda",
+    "role": "REFEREE",
+    "firstName": "Riley",
+    "lastName": "Referee",
+    "plan": "free",
+    "ownedTournaments": [],
+    "emailVerified": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "email": "player@local.test",
+    "passwordHash": "$2a$10$XMuqrU7yfLCWhEQz5Z.a2uxw9FDnXKfPZnsuQhU0/griBd7sl/Vda",
+    "role": "PLAYER",
+    "firstName": "Alex",
+    "lastName": "Striker",
+    "plan": "free",
+    "ownedTournaments": [],
+    "emailVerified": true
+  }
+]

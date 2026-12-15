@@ -1,0 +1,11 @@
+[
+  {
+    "id": "50000000-0000-4000-8000-000000000001",
+    "name": "Demo Main Field",
+    "tournamentId": "10000000-0000-4000-8000-000000000001",
+    "location": "100 Test Street, Demo City",
+    "capacity": 250,
+    "latitude": -34.6037,
+    "longitude": -58.3816
+  }
+]
