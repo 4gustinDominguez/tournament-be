@@ -372,6 +372,7 @@ export class MatchUseCases {
 		const newIncident = { ...incident, id: uuid() };
 		const previousIncidents = [...match.incidents];
 		match.incidents.push(newIncident);
+		this.applyGoalToResult(match, newIncident, 1);
 
 		await this.matchRepository.updateMatch(match);
 		if (match.status === "completed") {
@@ -379,6 +380,31 @@ export class MatchUseCases {
 		}
 
 		return match;
+	}
+
+	private applyGoalToResult(
+		match: Match,
+		incident: Match["incidents"][number],
+		direction: 1 | -1,
+	): void {
+		if (incident.type !== "GOAL") {
+			return;
+		}
+
+		if (incident.teamId !== match.teamAId && incident.teamId !== match.teamBId) {
+			return;
+		}
+
+		const currentResult = match.result ?? { scoreA: 0, scoreB: 0 };
+		const nextResult = { ...currentResult };
+
+		if (incident.teamId === match.teamAId) {
+			nextResult.scoreA = Math.max(0, currentResult.scoreA + direction);
+		} else {
+			nextResult.scoreB = Math.max(0, currentResult.scoreB + direction);
+		}
+
+		match.result = nextResult;
 	}
 
 	async deleteIncident(
@@ -394,8 +420,12 @@ export class MatchUseCases {
 
 		await this.verifyMatchAccess(match, requesterId, requesterRole);
 
-		const previousIncidents = match.incidents;
+		const previousIncidents = [...match.incidents];
+		const incidentToDelete = previousIncidents.find((incident) => incident.id === incidentId);
 		match.incidents = match.incidents.filter((i) => i.id !== incidentId);
+		if (incidentToDelete) {
+			this.applyGoalToResult(match, incidentToDelete, -1);
+		}
 
 		await this.matchRepository.updateMatch(match);
 		if (match.status === "completed") {

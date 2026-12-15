@@ -293,7 +293,7 @@ When(
 			throw new Error("Player or team not found");
 		}
 
-		await matchUseCases.addIncident(
+		updatedMatch = await matchUseCases.addIncident(
 			createdMatch.id,
 			{ type, playerId: player.id, teamId: team.id, minute },
 			"requester",
@@ -311,7 +311,12 @@ When("I delete the last added incident", async function () {
 	if (!incidentId) {
 		throw new Error("No incident has been added");
 	}
-	await matchUseCases.deleteIncident(createdMatch.id, incidentId, "requester", "SUPER_ADMIN");
+	updatedMatch = await matchUseCases.deleteIncident(
+		createdMatch.id,
+		incidentId,
+		"requester",
+		"SUPER_ADMIN",
+	);
 });
 
 When("I request public details of the match", async function () {

@@ -68,6 +68,22 @@ Feature: Matches
     And I request public details of the match
     Then public match details should show the goal by "Public Striker" and hide private fields
 
+  Scenario: Keep the score in sync with goal incidents
+    Given a tournament "score-cup" exists
+    And a team "score-team-a" exists
+    And a team "score-team-b" exists
+    And a player "Score Player A" belongs to team "score-team-a"
+    And a player "Score Player B" belongs to team "score-team-b"
+    And a match exists between "score-team-a" and "score-team-b" in tournament "score-cup"
+    When I add a "GOAL" incident for "Score Player A" in team "score-team-a" at minute 10
+    Then the match should have the result 1-0
+    When I add a "GOAL" incident for "Score Player B" in team "score-team-b" at minute 20
+    Then the match should have the result 1-1
+    When I delete the last added incident
+    Then the match should have the result 1-0
+    When I add a "YELLOW_CARD" incident for "Score Player A" in team "score-team-a" at minute 30
+    Then the match should have the result 1-0
+
   Scenario: Keep player statistics in sync when correcting incidents on a completed match
     Given a tournament "stats-cup" exists
     And a team "stats-team-a" exists
