@@ -3,11 +3,16 @@ import { v4 as uuid } from "uuid";
 import { PlayerUseCases } from "../../players/application/player.use-cases";
 import { RefereeRepository } from "../../referees/domain/referee.repository";
 import { RoundRepository } from "../../rounds/domain/round.repository";
+import { EventBus } from "../../shared/events/event-bus";
 import { TeamUseCases } from "../../teams/application/team.use-cases";
 import { TournamentUseCases } from "../../tournaments/application/tournament.use-cases";
 import { Match, MatchResult } from "../domain/match";
 import { MatchRepository } from "../domain/match.repository";
+import { MatchRefereeAssignedEvent, MatchReminderDueEvent } from "../domain/match-events";
+import { isReminderDue } from "../domain/match-reminder-schedule";
 import { PublicMatchDetails } from "../domain/public-match-details";
+
+const REMINDER_LOOKAHEAD_MS = 24 * 60 * 60 * 1000;
 
 export class MatchUseCases {
 	constructor(
@@ -17,7 +22,53 @@ export class MatchUseCases {
 		private readonly refereeRepository?: RefereeRepository,
 		private readonly playerUseCases?: PlayerUseCases,
 		private readonly teamUseCases?: TeamUseCases,
+		private readonly eventBus?: EventBus,
 	) {}
+
+	private toMatchEventFields(match: Match, refereeId: string, occurredAt: Date) {
+		return {
+			occurredAt: occurredAt.toISOString(),
+			matchId: match.id,
+			tournamentId: match.tournamentId,
+			refereeId,
+			teamAId: match.teamAId,
+			teamBId: match.teamBId,
+			date: new Date(match.date).toISOString(),
+		};
+	}
+
+	private async publishRefereeAssigned(match: Match): Promise<void> {
+		if (!this.eventBus || !match.refereeId) {
+			return;
+		}
+
+		await this.eventBus.publish<MatchRefereeAssignedEvent>({
+			type: "match.referee-assigned",
+			...this.toMatchEventFields(match, match.refereeId, new Date()),
+		});
+	}
+
+	async publishDueMatchReminders(now: Date, timeZone: string): Promise<void> {
+		if (!this.eventBus) {
+			return;
+		}
+
+		const matches = await this.matchRepository.getMatchesBetween(
+			new Date(now.getTime() - REMINDER_LOOKAHEAD_MS),
+			new Date(now.getTime() + REMINDER_LOOKAHEAD_MS),
+		);
+
+		for (const match of matches) {
+			if (!match.refereeId || !isReminderDue(new Date(match.date), now, timeZone)) {
+				continue;
+			}
+
+			await this.eventBus.publish<MatchReminderDueEvent>({
+				type: "match.reminder-due",
+				...this.toMatchEventFields(match, match.refereeId, now),
+			});
+		}
+	}
 
 	private async verifyMatchAccess(
 		match: Match,
@@ -82,7 +133,10 @@ export class MatchUseCases {
 			incidents: [],
 		};
 
-		return this.matchRepository.createMatch(newMatch);
+		const createdMatch = await this.matchRepository.createMatch(newMatch);
+		await this.publishRefereeAssigned(createdMatch);
+
+		return createdMatch;
 	}
 
 	async getMatchesByTournament(tournamentId: string): Promise<Match[]> {
@@ -220,6 +274,7 @@ export class MatchUseCases {
 
 		const isCompletingMatch = status === "completed" && match.status !== "completed";
 		const previousIncidents = [...match.incidents];
+		const previousRefereeId = match.refereeId;
 
 		if (teamAId) {
 			match.teamAId = teamAId;
@@ -262,6 +317,10 @@ export class MatchUseCases {
 		}
 
 		await this.matchRepository.updateMatch(match);
+
+		if (match.refereeId && match.refereeId !== previousRefereeId) {
+			await this.publishRefereeAssigned(match);
+		}
 
 		if (isCompletingMatch && this.playerUseCases && this.teamUseCases) {
 			try {

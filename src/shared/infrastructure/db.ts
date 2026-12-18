@@ -107,6 +107,36 @@ ALTER TABLE matches ADD COLUMN IF NOT EXISTS present_player_ids JSONB NOT NULL D
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS timer_elapsed_seconds INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS timer_running BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS timer_started_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS notification_events (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  aggregate_id TEXT NOT NULL,
+  tournament_id TEXT,
+  recipient_user_id TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS notification_events_once
+  ON notification_events (type, aggregate_id, recipient_user_id);
+
+CREATE INDEX IF NOT EXISTS notification_events_recipient_created
+  ON notification_events (recipient_user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  endpoint TEXT UNIQUE NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  locale TEXT NOT NULL DEFAULT 'es',
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS push_subscriptions_user_id ON push_subscriptions (user_id);
 `;
 
 let pool: Pool | null = null;

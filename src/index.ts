@@ -9,7 +9,8 @@ import morgan from "morgan";
 import authRoutes from "./auth/infrastructure/auth.routes";
 import dashboardRoutes from "./dashboard/infrastructure/dashboard.routes";
 import fixtureRoutes from "./fixtures/infrastructure/fixture.routes";
-import matchRoutes from "./matches/infrastructure/match.routes";
+import matchRoutes, { startMatchReminderScheduler } from "./matches/infrastructure/match.routes";
+import notificationRoutes from "./notifications/infrastructure/notification.routes";
 import placeRoutes from "./places/infrastructure/place.routes";
 import playerRoutes from "./players/infrastructure/player.routes";
 import refereeRoutes from "./referees/infrastructure/referee.routes";
@@ -46,6 +47,7 @@ app.use(fixtureRoutes);
 app.use(scenarioRoutes);
 app.use(dashboardRoutes);
 app.use("/auth", authRoutes);
+app.use(notificationRoutes);
 
 app.get("/", (_req: Request, res: Response) => {
 	res.send("Hello, world!");
@@ -59,6 +61,8 @@ async function start(): Promise<void> {
 	app.listen(port, () => {
 		console.log(`[server]: Server is running at http://localhost:${port}`);
 	});
+
+	startMatchReminderScheduler();
 }
 
 start().catch((error) => {

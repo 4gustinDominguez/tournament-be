@@ -75,6 +75,15 @@ export class PostgresMatchRepository implements MatchRepository {
 		return rows.map(toMatch);
 	}
 
+	async getMatchesBetween(from: Date, to: Date): Promise<Match[]> {
+		const { rows } = await this.pool.query(
+			"SELECT * FROM matches WHERE status = 'scheduled' AND date BETWEEN $1 AND $2",
+			[from.toISOString(), to.toISOString()],
+		);
+
+		return rows.map(toMatch);
+	}
+
 	async getMatchesByTeamIds(teamIds: string[]): Promise<Match[]> {
 		if (teamIds.length === 0) {
 			return [];

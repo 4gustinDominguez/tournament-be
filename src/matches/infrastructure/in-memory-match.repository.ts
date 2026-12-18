@@ -18,6 +18,15 @@ export class InMemoryMatchRepository implements MatchRepository {
 		return this.matches.filter((match) => match.refereeId === refereeId);
 	}
 
+	async getMatchesBetween(from: Date, to: Date): Promise<Match[]> {
+		return this.matches.filter(
+			(match) =>
+				match.status === "scheduled" &&
+				new Date(match.date).getTime() >= from.getTime() &&
+				new Date(match.date).getTime() <= to.getTime(),
+		);
+	}
+
 	async getMatchesByTeamIds(teamIds: string[]): Promise<Match[]> {
 		return this.matches.filter(
 			(match) => teamIds.includes(match.teamAId) || teamIds.includes(match.teamBId),

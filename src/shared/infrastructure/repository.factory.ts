@@ -6,6 +6,9 @@ import { PostgresUserRepository } from "../../auth/infrastructure/postgres-user.
 import { MatchRepository } from "../../matches/domain/match.repository";
 import { FileMatchRepository } from "../../matches/infrastructure/file-match.repository";
 import { PostgresMatchRepository } from "../../matches/infrastructure/postgres-match.repository";
+import { NotificationRepository } from "../../notifications/domain/notification.repository";
+import { LoggingNotificationRepository } from "../../notifications/infrastructure/logging-notification.repository";
+import { PostgresNotificationRepository } from "../../notifications/infrastructure/postgres-notification.repository";
 import { PlaceRepository } from "../../places/domain/place.repository";
 import { FilePlaceRepository } from "../../places/infrastructure/file-place.repository";
 import { PostgresPlaceRepository } from "../../places/infrastructure/postgres-place.repository";
@@ -35,6 +38,7 @@ export interface Repositories {
 	match: MatchRepository;
 	place: PlaceRepository;
 	referee: RefereeRepository;
+	notification: NotificationRepository;
 }
 
 function createFileRepositories(): Repositories {
@@ -47,6 +51,7 @@ function createFileRepositories(): Repositories {
 		match: new FileMatchRepository(),
 		place: new FilePlaceRepository(),
 		referee: new FileRefereeRepository(),
+		notification: new LoggingNotificationRepository(),
 	};
 }
 
@@ -60,6 +65,7 @@ export function createPostgresRepositories(pool: Pool = getPool()): Repositories
 		match: new PostgresMatchRepository(pool),
 		place: new PostgresPlaceRepository(pool),
 		referee: new PostgresRefereeRepository(pool),
+		notification: new PostgresNotificationRepository(pool),
 	};
 }
 

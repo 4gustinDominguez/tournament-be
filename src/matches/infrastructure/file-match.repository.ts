@@ -47,6 +47,17 @@ export class FileMatchRepository implements MatchRepository {
 		return matches.filter((match) => match.refereeId === refereeId);
 	}
 
+	async getMatchesBetween(from: Date, to: Date): Promise<Match[]> {
+		const matches = await this.readDb();
+
+		return matches.filter(
+			(match) =>
+				match.status === "scheduled" &&
+				new Date(match.date).getTime() >= from.getTime() &&
+				new Date(match.date).getTime() <= to.getTime(),
+		);
+	}
+
 	async getMatchesByTeamIds(teamIds: string[]): Promise<Match[]> {
 		const matches = await this.readDb();
 

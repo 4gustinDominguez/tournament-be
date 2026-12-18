@@ -7,11 +7,15 @@ import {
 	optionalAuthentication,
 } from "../../auth/infrastructure/auth.middleware";
 import { playerUseCases } from "../../players/infrastructure/player.routes";
-import { repositories } from "../../shared/infrastructure/repository.factory";
+import { appEventBus } from "../../shared/events/app-event-bus";
+import { repositories, usingPostgres } from "../../shared/infrastructure/repository.factory";
 import { teamUseCases } from "../../teams/infrastructure/team.routes";
 import { tournamentUseCases } from "../../tournaments/infrastructure/tournament.routes";
 import { MatchUseCases } from "../application/match.use-cases";
+import { DEFAULT_NOTIFICATION_TIMEZONE } from "../domain/match-reminder-schedule";
 import { MatchController } from "./match.controller";
+
+const REMINDER_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 
 const router = Router();
 
@@ -28,7 +32,23 @@ const matchUseCases = new MatchUseCases(
 	refereeRepository,
 	playerUseCases,
 	teamUseCases,
+	appEventBus,
 );
+
+// Reminders run in-process; they pause while the free host sleeps (best effort).
+export function startMatchReminderScheduler(): void {
+	if (!usingPostgres) {
+		return;
+	}
+
+	const timeZone = process.env.NOTIFICATION_TIMEZONE ?? DEFAULT_NOTIFICATION_TIMEZONE;
+
+	setInterval(() => {
+		matchUseCases.publishDueMatchReminders(new Date(), timeZone).catch((error: unknown) => {
+			console.error("[notifications] Failed to send match reminders:", error);
+		});
+	}, REMINDER_CHECK_INTERVAL_MS);
+}
 
 // Controller
 const matchController = new MatchController(matchUseCases);
